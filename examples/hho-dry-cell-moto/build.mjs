@@ -1,8 +1,10 @@
-import { writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as k from "../../kit/iso-kit.mjs";
+import * as G from "../../kit/lathe.mjs";
 import { kitScript } from "../../scripts/inline-kit.mjs";
+import { pdfButton } from "../../kit/pdf-button.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const theme = process.argv.includes("--light") ? "light" : "dark";
@@ -72,10 +74,34 @@ const VALVE_R = 6.4;
 const VALVE_H = 13;
 const VALVE_Z = 0;
 
-// ---- intake stub ----
-const INTAKE = { x: 92, y: -14, w: 46, d: 28, r: 4 };
-const INTAKE_H = 22;
-const INTAKE_PORT = [INTAKE.x, INTAKE.y + INTAKE.d / 2, INTAKE_H - 7];
+// ---- motorcycle engine: air-cooled single, on its own mount ----
+const CRANKCASE = { x: 100, y: -16, w: 56, d: 42, r: 8 };
+const CRANKCASE_H = 27;
+const CYL_ORIGIN = [CRANKCASE.x + CRANKCASE.w / 2, CRANKCASE.y + CRANKCASE.d / 2, CRANKCASE_H];
+const CYL_AXIS = [0, 0, 1];
+const CYL_F = G.frameAlong(CYL_ORIGIN, CYL_AXIS);
+const BARREL_LEN = 22;
+const HEAD_LEN = 16;
+const BOSS_LEN = 5;
+const PLUG_LEN = 11;
+const ENGINE_TOP = CYL_ORIGIN[2] + BARREL_LEN + HEAD_LEN + BOSS_LEN + PLUG_LEN;
+const INTAKE_S = BARREL_LEN + HEAD_LEN * 0.4;
+const INTAKE_DIR = [-1, 0.7, 0];
+const INTAKE_ANGLE = G.angleToward(CYL_F, INTAKE_DIR);
+const INTAKE_ROOT = G.pointOf(CYL_F, INTAKE_S, 11, INTAKE_ANGLE);
+const CARB_LEN = 22;
+const CARB_F = G.frameAlong(INTAKE_ROOT, INTAKE_DIR);
+const CARB_END = G.pointOf(CARB_F, CARB_LEN, 0, 0);
+const CARB_BARB_AT = G.pointOf(CARB_F, CARB_LEN * 0.55, 5.4, Math.PI / 2);
+const FLOAT_BOWL_AT = G.pointOf(CARB_F, CARB_LEN * 0.6, 0, 0);
+const EXHAUST_S = BARREL_LEN * 0.32;
+const EXHAUST_ANGLE = G.angleToward(CYL_F, [0, 1, 0]);
+const EXHAUST_ROOT = G.pointOf(CYL_F, EXHAUST_S, 9.5, EXHAUST_ANGLE);
+const EXHAUST_LEN = 20;
+const EXHAUST_F = G.frameAlong(EXHAUST_ROOT, [0, 1, -0.22]);
+const CDI = { x: CRANKCASE.x + 2, y: CRANKCASE.y + 2, w: 13, d: 10, r: 2 };
+const CDI_Z0 = CRANKCASE_H;
+const CDI_H = 8;
 
 const P = k.fitProjection(
   [
@@ -83,11 +109,13 @@ const P = k.fitProjection(
     ...k.boxCorners(BATTERY, 0, BATTERY_H + 10),
     ...k.boxCorners(CONTAINER, 0, CONTAINER_H + 10),
     [JAR_C[0] + JAR_R, JAR_C[1], JAR_H + LID_H + 4],
-    [INTAKE.x + INTAKE.w, INTAKE.y + INTAKE.d, INTAKE_H],
+    ...k.boxCorners(CRANKCASE, 0, ENGINE_TOP + 4),
+    CARB_END,
+    [EXHAUST_ROOT[0], EXHAUST_ROOT[1] + EXHAUST_LEN, EXHAUST_ROOT[2] - EXHAUST_LEN * 0.22],
   ],
   WIDTH,
   HEIGHT,
-  { pad: 30, azimuth: 40 },
+  { pad: 26, azimuth: 40 },
 );
 
 const at = (p) => k.iso(p, P);
@@ -245,20 +273,78 @@ function valve() {
   return out.join("");
 }
 
-// ---------------------------------------------------------------- intake
+// ---------------------------------------------------------------- motorcycle engine
 
-function intake() {
-  const out = [];
-  out.push(S(k.slabOf(INTAKE, 0, INTAKE_H, P, 4, 1), { tone: "mid" }));
-  out.push(L(k.planOutline(k.insetPlan(INTAKE, 3), INTAKE_H, P, 4), { tone: "faint" }));
-  out.push(S(k.cylinder(INTAKE_PORT[0], INTAKE_PORT[1], 1.4, INTAKE_PORT[2] - 2, 4, P, 16), { tone: "hi" }));
-  for (const [dx, dy] of [[6, 6], [INTAKE.w - 6, 6], [6, INTAKE.d - 6], [INTAKE.w - 6, INTAKE.d - 6]]) {
-    out.push(D([at([INTAKE.x + dx, INTAKE.y + dy, INTAKE_H])], { size: 0.5 }));
+const fins = (s0, pitch, width, rLo, rHi, count) => {
+  const pts = [];
+  for (let i = 0; i < count; i++) {
+    const a = s0 + i * pitch;
+    const mid = a + (pitch - width) / 2;
+    pts.push([a, rLo], [mid, rLo], [mid, rHi], [mid + width, rHi], [mid + width, rLo]);
   }
-  const label = { x: INTAKE.x + 4, y: INTAKE.y + INTAKE.d - 10, w: INTAKE.w - 8, d: 8, r: 1 };
-  out.push(S(k.slabOf(label, INTAKE_H + 0.1, 0.5, P, 2), { tone: "lo", crease: "none" }));
-  out.push(k.faceTextSvg(k.topMatrix([label.x + 2, label.y + 5.6], INTAKE_H + 0.6, P, "x"), "ADMISION MOTOR", { size: 2.2, tone: "mid" }));
+  pts.push([s0 + count * pitch, rLo]);
+  return pts;
+};
+
+function engineCrankcase() {
+  const out = [];
+  out.push(S(k.slabOf(CRANKCASE, 0, CRANKCASE_H, P, 6, 1.2), { tone: "mid" }));
+  out.push(L(k.planOutline(k.insetPlan(CRANKCASE, 4), CRANKCASE_H, P, 6), { tone: "faint" }));
+  const feet = k.corners(CRANKCASE, 8);
+  out.push(L(feet.map(([x, y]) => k.ring(x, y, 2.4, 0, P, 14)).join(""), { tone: "lo" }));
+  out.push(D(feet.map((pt) => at([...pt, 0])), { size: 0.5 }));
+  const label = { x: CRANKCASE.x + 6, y: CRANKCASE.y + CRANKCASE.d - 11, w: CRANKCASE.w - 34, d: 8, r: 1 };
+  out.push(S(k.slabOf(label, 0.6, 0.5, P, 2), { tone: "lo", crease: "none" }));
+  out.push(k.faceTextSvg(k.topMatrix([label.x + 2, label.y + 5.4], 1.1, P, "x"), "MOTOR 125cc", { size: 2.1, tone: "mid" }));
   return out.join("");
+}
+
+function engineCylinder() {
+  const out = [];
+  const barrel = fins(0, 5.5, 2, 10, 13.5, 4);
+  out.push(S(G.solidOf(barrel, CYL_F, P, { bevel: 0.6 }), { tone: "mid" }));
+  const head = fins(BARREL_LEN, 5.3, 2.2, 12, 16, 3);
+  out.push(S(G.solidOf(head, CYL_F, P, { bevel: 0.6 }), { tone: "hi" }));
+  out.push(S(G.disc(BARREL_LEN + HEAD_LEN, BARREL_LEN + HEAD_LEN + BOSS_LEN, 6, CYL_F, P, { bevel: 0.6 }), { tone: "mid" }));
+  const plugZ = CYL_ORIGIN[2] + BARREL_LEN + HEAD_LEN + BOSS_LEN;
+  out.push(S(k.cylinder(CYL_ORIGIN[0], CYL_ORIGIN[1], 2.2, plugZ, PLUG_LEN - 3, P, 16), { tone: "mid" }));
+  out.push(S(k.cylinder(CYL_ORIGIN[0], CYL_ORIGIN[1], 2.9, plugZ + PLUG_LEN - 3, 3, P, 6), { tone: "hi", lit: true }));
+  return out.join("");
+}
+
+function engineIntake() {
+  const out = [];
+  out.push(S(G.disc(0, 7, 5.4, CARB_F, P, { bevel: 0.4 }), { tone: "mid" }));
+  out.push(S(G.disc(7, CARB_LEN - 4, 5.8, CARB_F, P, { bevel: 0.4 }), { tone: "hi" }));
+  out.push(S(G.disc(CARB_LEN - 4, CARB_LEN, 7.2, CARB_F, P, { bevel: 0.6 }), { tone: "mid" }));
+  out.push(L(G.circleOf(CARB_F, CARB_LEN, 6.6, P, 28), { tone: "faint" }));
+  out.push(S(k.cylinder(FLOAT_BOWL_AT[0], FLOAT_BOWL_AT[1], 4.6, FLOAT_BOWL_AT[2] - 10, 10, P, 24, 0.6), { tone: "mid" }));
+  out.push(S(k.cylinder(CARB_BARB_AT[0], CARB_BARB_AT[1], 1.3, CARB_BARB_AT[2], 4, P, 14), { tone: "hi", lit: true }));
+  return out.join("");
+}
+
+function engineExhaust() {
+  const out = [];
+  out.push(S(G.disc(0, EXHAUST_LEN, 4.4, EXHAUST_F, P, { bevel: 0.4 }), { tone: "lo" }));
+  out.push(S(G.disc(-1.5, 1.5, 5.6, EXHAUST_F, P, { bevel: 0.6 }), { tone: "mid" }));
+  out.push(L(G.circleOf(EXHAUST_F, EXHAUST_LEN, 4, P, 24), { tone: "faint" }));
+  return out.join("");
+}
+
+function engineIgnition() {
+  const out = [];
+  out.push(S(k.slabOf(CDI, CDI_Z0, CDI_H, P, 2, 0.5), { tone: "mid" }));
+  out.push(k.faceTextSvg(k.topMatrix([CDI.x + 1.5, CDI.y + CDI.d - 1.5], CDI_Z0 + CDI_H + 0.1, P, "x"), "CDI", { size: 2, tone: "lo" }));
+  return out.join("");
+}
+
+function ignitionLead() {
+  const plugZ = CYL_ORIGIN[2] + BARREL_LEN + HEAD_LEN + BOSS_LEN + PLUG_LEN;
+  return W([CDI.x + 4, CDI.y + CDI.d, CDI_Z0 + CDI_H - 1], [CYL_ORIGIN[0], CYL_ORIGIN[1], plugZ], {
+    tone: "faint",
+    size: 1,
+    via: [[CDI.x + 10, CRANKCASE.y + CRANKCASE.d + 6, CRANKCASE_H + 30]],
+  });
 }
 
 // ---------------------------------------------------------------- cables & hoses
@@ -277,7 +363,7 @@ function hoses() {
   const out = [];
   out.push(W(OUTLET_AT, [STRAW_AT[0], STRAW_AT[1], JAR_H + LID_H + 3], { tone: "blue", flow: true, size: 1.2, via: [[OUTLET_AT[0] + 2, OUTLET_AT[1] + 10, OUTLET_AT[2] + 8]] }));
   out.push(W([OUT_BARB_AT[0], OUT_BARB_AT[1], JAR_H + LID_H + 4], [VALVE_C[0] - VALVE_R, VALVE_C[1], VALVE_Z + VALVE_H / 2], { tone: "blue", flow: true, size: 1.2 }));
-  out.push(W([VALVE_C[0] + VALVE_R, VALVE_C[1], VALVE_Z + VALVE_H / 2], [INTAKE_PORT[0], INTAKE_PORT[1], INTAKE_PORT[2]], { tone: "blue", flow: true, size: 1.2, via: [[VALVE_C[0] + VALVE_R + 8, VALVE_C[1] - 4, VALVE_Z + VALVE_H / 2 + 4]] }));
+  out.push(W([VALVE_C[0] + VALVE_R, VALVE_C[1], VALVE_Z + VALVE_H / 2], [CARB_BARB_AT[0], CARB_BARB_AT[1], CARB_BARB_AT[2] + 4], { tone: "blue", flow: true, size: 1.2, via: [[VALVE_C[0] + VALVE_R + 10, VALVE_C[1] - 2, VALVE_Z + VALVE_H / 2 + 6], [CARB_BARB_AT[0] + 2, CARB_BARB_AT[1] - 8, CARB_BARB_AT[2] + 10]] }));
   return out.join("");
 }
 
@@ -287,7 +373,7 @@ const svg = k.figureSvg({
   width: WIDTH,
   height: HEIGHT,
   label:
-    "Two 12 volt AGM batteries feed a PWM current controller through a fuse. The PWM powers a dry cell electrolyzer of seven stainless plates, +NNNNN-, clamped by four threaded rods in a container of distilled water and potassium hydroxide. Current splits the water into hydrogen and oxygen, which rise through a glass bubbler jar, pass a one-way check valve, and feed through a 6 millimetre hose into the motorcycle's intake manifold.",
+    "Two 12 volt AGM batteries feed a PWM current controller through a fuse. The PWM powers a dry cell electrolyzer of seven stainless plates, +NNNNN-, clamped by four threaded rods in a container of distilled water and potassium hydroxide. Current splits the water into hydrogen and oxygen, which rise through a glass bubbler jar, pass a one-way check valve, and feed through a 6 millimetre hose into the carburettor of a small air-cooled motorcycle engine, whose finned cylinder and head sit on a crankcase with its own exhaust stub and CDI ignition.",
   body: [
     bench(),
     piece("battery", battery() + fuse()),
@@ -297,7 +383,7 @@ const svg = k.figureSvg({
     piece("cell", cellStack() + cellTerminals()),
     piece("hoses", hoses()),
     piece("valve", valve()),
-    piece("intake", intake()),
+    piece("engine", engineCrankcase() + engineIgnition() + engineExhaust() + engineCylinder() + ignitionLead() + engineIntake()),
     piece("bubbler", bubbler()),
     piece("container", cellContainer()),
   ],
@@ -360,10 +446,12 @@ stage.addEventListener("keydown", (event) => {
   if (event.key === "ArrowUp" || event.key === "ArrowRight") { event.preventDefault(); touring = false; target = Math.min(PWM_MAX, target + 2); }
   if (event.key === "ArrowDown" || event.key === "ArrowLeft") { event.preventDefault(); touring = false; target = Math.max(0, target - 2); }
 });
+window.hhoSetValue = (v) => { touring = false; target = Math.max(0, Math.min(PWM_MAX, v)); value = target; draw(); };
 draw();
 run();
 `;
 
+const PDF = "hho-dry-cell-moto-poster-a4.pdf";
 const body = k.plateHtml({
   fig: "Fig 1",
   title: "Sistema HHO para moto",
@@ -374,8 +462,8 @@ const body = k.plateHtml({
     { mark: "raised", label: "Burbujero y valvula: seguridad antes de la admision" },
   ],
   caption:
-    "Dos baterias AGM 12V 35Ah en paralelo alimentan, a traves de un fusible, un controlador PWM (10-30A) que energiza un electrolizador de celda seca: 7 placas de acero 316L en configuracion +NNNNN-, separadas por juntas de neopreno y sumergidas en agua destilada con 20% de KOH. La corriente separa el agua en hidrogeno y oxigeno, que suben por un burbujero de vidrio (entra por abajo del agua, sale por arriba) para evitar el retroceso de llama, pasan una valvula anti-retorno y llegan por una manguera de 6mm a la admision del motor. Demo con baterias: no es autosuficiente, funciona hasta que se agotan.",
-  body: `<div class="iso-stage" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="${PWM_MAX}" aria-valuenow="20" aria-label="Control PWM: arrastra verticalmente o usa las flechas para cambiar el amperaje">${svg}</div>`,
+    "Dos baterias AGM 12V 35Ah en paralelo alimentan, a traves de un fusible, un controlador PWM (10-30A) que energiza un electrolizador de celda seca: 7 placas de acero 316L en configuracion +NNNNN-, separadas por juntas de neopreno y sumergidas en agua destilada con 20% de KOH. La corriente separa el agua en hidrogeno y oxigeno, que suben por un burbujero de vidrio (entra por abajo del agua, sale por arriba) para evitar el retroceso de llama, pasan una valvula anti-retorno y llegan por una manguera de 6mm al carburador de un motor monocilindrico de moto, con cilindro y culata aleteados, escape propio y encendido CDI. Demo con baterias: no es autosuficiente, funciona hasta que se agotan.",
+  body: `${existsSync(join(HERE, PDF)) ? pdfButton(PDF) : ""}<div class="iso-stage" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="${PWM_MAX}" aria-valuenow="20" aria-label="Control PWM: arrastra verticalmente o usa las flechas para cambiar el amperaje">${svg}</div>`,
 });
 
 const name = theme === "light" ? "hho-dry-cell-moto-light.html" : "hho-dry-cell-moto.html";
