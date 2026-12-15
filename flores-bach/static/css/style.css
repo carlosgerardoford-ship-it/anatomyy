@@ -1,0 +1,207 @@
+:root {
+  --green: #5c8a6a;
+  --green-dark: #3e6b4b;
+  --cream: #faf7f0;
+  --text: #2e2e2e;
+  --warn: #a15c1f;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.site-header {
+  background: var(--green-dark);
+  color: white;
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.site-header .brand {
+  color: white;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.3rem;
+}
+
+.site-header .subbrand {
+  opacity: 0.8;
+  font-size: 0.9rem;
+}
+
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.site-footer {
+  text-align: center;
+  font-size: 0.8rem;
+  color: #777;
+  padding: 1.5rem;
+}
+
+.hero h1 {
+  color: var(--green-dark);
+}
+
+.hero-list {
+  background: white;
+  border-radius: 12px;
+  padding: 1.2rem 1.5rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+.btn {
+  display: inline-block;
+  background: var(--green);
+  color: white;
+  border: none;
+  padding: 0.8rem 1.6rem;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  margin-top: 1rem;
+}
+
+.btn:hover { background: var(--green-dark); }
+
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+.card h2 {
+  margin-top: 0;
+  color: var(--green-dark);
+}
+
+.toggle-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.toggle-block.hidden { display: none; }
+
+select, input[type="date"] {
+  padding: 0.5rem;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+  width: 100%;
+  max-width: 320px;
+}
+
+.hint {
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.quiz-block {
+  margin-bottom: 0.75rem;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+}
+
+.quiz-block summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--green-dark);
+  padding: 0.4rem 0;
+}
+
+.quiz-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0;
+}
+
+.quiz-list li {
+  padding: 0.35rem 0;
+  border-bottom: 1px solid #f3f3f3;
+}
+
+.quiz-list label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.fixed-flowers {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.flower-fixed {
+  flex: 1 1 220px;
+  background: #f1f6f2;
+  border-radius: 10px;
+  padding: 1rem;
+}
+
+.flower-fixed .tag {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  color: var(--green);
+  letter-spacing: 0.03em;
+}
+
+.flower-fixed h3 { margin: 0.3rem 0 0; }
+
+.warning {
+  color: var(--warn);
+  font-size: 0.9rem;
+}
+
+.trampa-info {
+  margin-top: 1rem;
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.flower-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.flower-card {
+  background: #f8faf8;
+  border-radius: 10px;
+  padding: 1rem;
+  border: 1px solid #eaeaea;
+}
+
+.flower-card h3 { margin-top: 0; color: var(--green-dark); }
+
+.flower-card .comun {
+  font-weight: 400;
+  color: #777;
+  font-size: 0.85rem;
+}
+
+.flower-card .desc {
+  font-size: 0.85rem;
+  color: #555;
+}
+
+.scores ul { padding-left: 1.2rem; }

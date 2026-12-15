@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Dispensador de Flores de Bach{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Encontrá tu fórmula floral</h1>
+  <p>
+    Este test combina tu <strong>signo zodiacal</strong> y tu <strong>eneatipo</strong> para
+    sugerirte una fórmula personalizada de Flores de Bach, siguiendo el método de
+    diagnóstico del Eneagrama aplicado a las Flores.
+  </p>
+  <ul class="hero-list">
+    <li>Una flor fija según tu signo del zodiaco.</li>
+    <li>Una flor fija según tu personalidad (eneatipo).</li>
+    <li>Un compuesto floral completo, respetando las flores que nunca deben combinarse con cada personalidad.</li>
+  </ul>
+  <a class="btn" href="{{ url_for('test') }}">Empezar el test</a>
+</section>
+{% endblock %}

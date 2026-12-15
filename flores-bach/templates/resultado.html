@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Tu fórmula floral{% endblock %}
+{% block content %}
+
+<section class="card result-summary">
+  <h2>Tu diagnóstico</h2>
+  <p><strong>Signo zodiacal:</strong> {{ zodiac.nombre }}</p>
+  <p><strong>Eneatipo:</strong> {{ ego.titulo }}</p>
+  {% if quiz_scores %}
+  <details class="scores">
+    <summary>Ver puntajes del test</summary>
+    <ul>
+      {% for num, score in quiz_scores.items() %}
+      <li>Ego {{ num }}: {{ score }} / 20</li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Flores fijas</h2>
+  <div class="fixed-flowers">
+    <div class="flower-fixed">
+      <span class="tag">Por tu signo ({{ zodiac.nombre }})</span>
+      <h3>{{ formula.zodiac_flower }}</h3>
+      {% if formula.zodiac_excluded %}
+      <p class="warning">⚠ Esta flor no se incluye en el compuesto final (ver nota abajo).</p>
+      {% endif %}
+    </div>
+    <div class="flower-fixed">
+      <span class="tag">Por tu eneatipo ({{ ego.titulo }})</span>
+      <h3>{{ formula.principal_flower }}</h3>
+    </div>
+  </div>
+
+  {% if formula.notas %}
+  <div class="notas">
+    {% for nota in formula.notas %}
+    <p class="warning">⚠ {{ nota }}</p>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <p class="trampa-info">
+    Flor que nunca debe administrarse a este eneatipo: <strong>{{ formula.trampa_flower }}</strong>
+    (es la flor trampa del {{ ego.titulo }}).
+  </p>
+</section>
+
+<section class="card">
+  <h2>Compuesto floral sugerido ({{ compound_details|length }} flores)</h2>
+  <div class="flower-grid">
+    {% for f in compound_details %}
+    <div class="flower-card">
+      <h3>{{ f.nombre }}{% if f.nombre_comun %} <span class="comun">({{ f.nombre_comun }})</span>{% endif %}</h3>
+      {% if f.negativo %}<p><strong>Estado negativo:</strong> {{ f.negativo }}</p>{% endif %}
+      {% if f.positivo %}<p><strong>Estado positivo:</strong> {{ f.positivo }}</p>{% endif %}
+      {% if f.descripcion %}<p class="desc">{{ f.descripcion }}</p>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card dosis">
+  <h2>Preparación y dosis</h2>
+  <p>
+    En un frasco cuentagotas de 30&nbsp;ml con agua mineral o hervida, agregar 2 gotas de cada flor
+    del compuesto (completando con un poco de brandy o vinagre de manzana como conservante si se
+    desea). Tomar 4 gotas, 4 veces al día (al despertar, dos tomas distribuidas durante el día y antes
+    de dormir), directamente en la boca o diluidas en agua. El tratamiento inicial no debería ser
+    inferior a 21 días.
+  </p>
+</section>
+
+<a class="btn" href="{{ url_for('test') }}">Hacer el test de nuevo</a>
+{% endblock %}

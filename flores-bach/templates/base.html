@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Dispensador de Flores de Bach{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="{{ url_for('index') }}">🌸 Flores de Bach</a>
+  <span class="subbrand">Eneagrama &amp; Zodiaco</span>
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <p>Basado en "Eneagrama y Flores de Bach" (E. Ganem) y material del curso de Flores de Bach. Uso orientativo, no reemplaza una consulta profesional.</p>
+</footer>
+</body>
+</html>

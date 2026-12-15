@@ -1,0 +1,14 @@
+{
+  "aries":       {"nombre": "Aries",       "flor": "Impatiens",     "rango": [[3, 21], [4, 19]]},
+  "tauro":       {"nombre": "Tauro",       "flor": "Gentian",       "rango": [[4, 20], [5, 20]]},
+  "geminis":     {"nombre": "Géminis",     "flor": "Cerato",        "rango": [[5, 21], [6, 20]]},
+  "cancer":      {"nombre": "Cáncer",      "flor": "Clematis",      "rango": [[6, 21], [7, 22]]},
+  "leo":         {"nombre": "Leo",         "flor": "Vervain",       "rango": [[7, 23], [8, 22]]},
+  "virgo":       {"nombre": "Virgo",       "flor": "Centaury",      "rango": [[8, 23], [9, 22]]},
+  "libra":       {"nombre": "Libra",       "flor": "Scleranthus",   "rango": [[9, 23], [10, 22]]},
+  "escorpio":    {"nombre": "Escorpio",    "flor": "Chicory",       "rango": [[10, 23], [11, 21]]},
+  "sagitario":   {"nombre": "Sagitario",   "flor": "Agrimony",      "rango": [[11, 22], [12, 21]]},
+  "capricornio": {"nombre": "Capricornio", "flor": "Mimulus",       "rango": [[12, 22], [1, 19]]},
+  "acuario":     {"nombre": "Acuario",     "flor": "Water Violet",  "rango": [[1, 20], [2, 18]]},
+  "piscis":      {"nombre": "Piscis",      "flor": "Rock Rose",     "rango": [[2, 19], [3, 20]]}
+}
