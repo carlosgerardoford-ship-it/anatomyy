@@ -10,7 +10,7 @@
   </p>
 </section>
 
-<form id="form-principal" class="quiz-form" method="POST" action="{{ url_for('resultado') }}">
+<form id="form-principal" class="quiz-form" method="POST" action="{{ url_for('flores') }}">
 
   <section class="card">
     <h2>1. Tu signo zodiacal</h2>
@@ -48,12 +48,15 @@
     </div>
 
     <div id="ego-test-block" class="toggle-block hidden">
-      <p class="hint">Vas a responder un test breve para descubrir tu eneatipo.</p>
-      <button type="button" class="btn" onclick="irAlTest()">Hacer test de personalidad</button>
+      <p class="hint">
+        Se abre en una pestaña nueva. Al terminar, volvé acá, elegí "Ya conozco mi eneatipo"
+        y seleccioná el resultado.
+      </p>
+      <a class="btn" href="https://eneagrama-web.onrender.com/" target="_blank" rel="noopener">Hacer test de personalidad</a>
     </div>
   </section>
 
-  <button id="submit-btn" class="btn" type="submit">Ver mi fórmula floral</button>
+  <button id="submit-btn" class="btn" type="submit">Continuar</button>
 </form>
 
 <script>
@@ -67,17 +70,6 @@ function toggleEgo() {
   document.getElementById('ego-directo-block').classList.toggle('hidden', esTest);
   document.getElementById('ego-test-block').classList.toggle('hidden', !esTest);
   document.getElementById('submit-btn').classList.toggle('hidden', esTest);
-}
-function irAlTest() {
-  const form = document.getElementById('form-principal');
-  const params = new URLSearchParams();
-  params.set('zodiac_mode', form.zodiac_mode.value);
-  if (form.zodiac_mode.value === 'fecha') {
-    params.set('fecha_nacimiento', form.fecha_nacimiento.value);
-  } else {
-    params.set('zodiac_signo', form.zodiac_signo.value);
-  }
-  window.location.href = "{{ url_for('test') }}?" + params.toString();
 }
 </script>
 {% endblock %}
