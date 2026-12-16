@@ -4,6 +4,7 @@
 
 <section class="card result-summary">
   <h2>Tu diagnóstico</h2>
+  {% if motivo %}<p><strong>Motivo de consulta:</strong> {{ motivo }}</p>{% endif %}
   <p><strong>Signo zodiacal:</strong> {{ zodiac.nombre }}</p>
   <p><strong>Eneatipo:</strong> {{ ego.titulo }}</p>
   {% if quiz_scores %}

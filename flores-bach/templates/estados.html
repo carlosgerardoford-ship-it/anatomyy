@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Estados emocionales - Flores de Bach{% endblock %}
+{% block content %}
+
+<section class="card result-summary">
+  <h2>Flores fijas</h2>
+  <div class="fixed-flowers">
+    <div class="flower-fixed">
+      <span class="tag">Por tu signo ({{ zodiac.nombre }})</span>
+      <h3>{{ zodiac.flor }}</h3>
+    </div>
+    <div class="flower-fixed">
+      <span class="tag">Por tu eneatipo ({{ ego.titulo }})</span>
+      <h3>{{ ego.principal }}</h3>
+    </div>
+  </div>
+</section>
+
+{% if error %}
+<p class="warning card">{{ error }}</p>
+{% endif %}
+
+<form class="quiz-form" method="POST" action="{{ url_for('flores_categorias') }}">
+  <input type="hidden" name="zodiac_key" value="{{ zodiac_key }}">
+  <input type="hidden" name="ego_key" value="{{ ego_key }}">
+  {% if quiz_scores %}
+  {% for num, score in quiz_scores.items() %}
+  <input type="hidden" name="qs_{{ num }}" value="{{ score }}">
+  {% endfor %}
+  {% endif %}
+
+  <section class="card">
+    <h2>1. Motivo de consulta</h2>
+    <p class="hint">¿Cuál es la razón de la consulta? ¿Qué emoción lo aqueja? (opcional, queda como referencia)</p>
+    <textarea name="motivo" rows="3" placeholder="Ej: tengo mucho miedo a morir después de que me diagnosticaron cáncer">{{ motivo }}</textarea>
+  </section>
+
+  <section class="card">
+    <h2>2. ¿Qué estados está atravesando la persona?</h2>
+    <p class="hint">
+      Elegí los que apliquen según lo que te cuenta. Si marcás varios, después vas a repartir
+      un máximo de 5 flores entre todos ellos (las 2 fijas ya están aparte).
+    </p>
+    <div class="toggle-group">
+      {% for nombre, desc in categorias_disponibles %}
+      <label class="categoria-check">
+        <input type="checkbox" name="categoria" value="{{ nombre }}" {% if nombre in categorias_elegidas %}checked{% endif %}>
+        <strong>{{ nombre }}</strong> — {{ desc }}
+      </label>
+      {% endfor %}
+    </div>
+  </section>
+
+  <button class="btn" type="submit">Continuar</button>
+</form>
+{% endblock %}

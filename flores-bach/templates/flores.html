@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Elegir flores - Flores de Bach{% endblock %}
+{% block content %}
+
+<section class="card result-summary">
+  <h2>Flores fijas</h2>
+  <div class="fixed-flowers">
+    <div class="flower-fixed">
+      <span class="tag">Por tu signo ({{ zodiac.nombre }})</span>
+      <h3>{{ zodiac.flor }}</h3>
+    </div>
+    <div class="flower-fixed">
+      <span class="tag">Por tu eneatipo ({{ ego.titulo }})</span>
+      <h3>{{ ego.principal }}</h3>
+    </div>
+  </div>
+  <p class="trampa-info">
+    Flor trampa (nunca se usa con este eneatipo): <strong>{{ ego.trampa }}</strong>
+  </p>
+</section>
+
+{% if error %}
+<p class="warning card">{{ error }}</p>
+{% endif %}
+
+<form class="quiz-form" method="POST" action="{{ url_for('resultado') }}">
+  <input type="hidden" name="zodiac_key" value="{{ zodiac_key }}">
+  <input type="hidden" name="ego_key" value="{{ ego_key }}">
+  {% if quiz_scores %}
+  {% for num, score in quiz_scores.items() %}
+  <input type="hidden" name="qs_{{ num }}" value="{{ score }}">
+  {% endfor %}
+  {% endif %}
+  <input type="hidden" name="motivo" value="{{ motivo }}">
+  {% for nombre in categorias %}
+  <input type="hidden" name="categoria" value="{{ nombre }}">
+  {% endfor %}
+
+  <section class="card">
+    <h2>Flores según lo que necesita ahora</h2>
+    <p class="hint">
+      Elegí entre {{ min_seleccion }} y {{ max_seleccion }} flores según el estado actual de la
+      persona. <span id="contador">0</span>/{{ max_seleccion }} elegidas (mínimo {{ min_seleccion }}).
+      Las marcadas como "Sugerida" son las flores de apoyo de su eneatipo: usalas si no llegás al
+      mínimo con lo que la persona te cuenta.
+      {% if categorias|length > 1 %}
+      Elegiste {{ categorias|length }} estados: repartí las {{ max_seleccion }} flores entre todos.
+      {% endif %}
+    </p>
+
+    {% for grupo, lista in grupos %}
+    <details class="quiz-block" open>
+      <summary>{{ grupo }}</summary>
+      <ul class="quiz-list">
+        {% for f in lista %}
+        <li>
+          <label>
+            <input
+              type="checkbox" name="flor" value="{{ f.nombre }}" class="flor-check"
+              {% if f.nombre in seleccionadas %}checked{% endif %}>
+            {{ f.nombre }}{% if f.nombre_comun %} ({{ f.nombre_comun }}){% endif %} — {{ f.negativo }}
+            {% if f.nombre in apoyo %}<span class="badge">Sugerida por tu eneatipo</span>{% endif %}
+          </label>
+        </li>
+        {% endfor %}
+      </ul>
+    </details>
+    {% endfor %}
+  </section>
+
+  <button class="btn" type="submit" id="submit-btn">Ver fórmula floral</button>
+</form>
+
+<script>
+const checks = document.querySelectorAll('.flor-check');
+const contador = document.getElementById('contador');
+const submitBtn = document.getElementById('submit-btn');
+const MAX = {{ max_seleccion }};
+const MIN = {{ min_seleccion }};
+function actualizar() {
+  const marcadas = document.querySelectorAll('.flor-check:checked').length;
+  contador.textContent = marcadas;
+  checks.forEach(c => { if (!c.checked) c.disabled = marcadas >= MAX; });
+  submitBtn.disabled = marcadas < MIN || marcadas > MAX;
+}
+checks.forEach(c => c.addEventListener('change', actualizar));
+actualizar();
+</script>
+{% endblock %}
