@@ -98,6 +98,7 @@ main {
 }
 
 .toggle-block.hidden { display: none; }
+.hidden { display: none; }
 
 select, input[type="date"] {
   padding: 0.5rem;

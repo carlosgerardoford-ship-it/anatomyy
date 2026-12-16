@@ -4,15 +4,80 @@
 <section class="hero">
   <h1>Encontrá tu fórmula floral</h1>
   <p>
-    Este test combina tu <strong>signo zodiacal</strong> y tu <strong>eneatipo</strong> para
-    sugerirte una fórmula personalizada de Flores de Bach, siguiendo el método de
+    Combiná tu <strong>signo zodiacal</strong> y tu <strong>eneatipo</strong> para
+    recibir una fórmula personalizada de Flores de Bach, siguiendo el método de
     diagnóstico del Eneagrama aplicado a las Flores.
   </p>
-  <ul class="hero-list">
-    <li>Una flor fija según tu signo del zodiaco.</li>
-    <li>Una flor fija según tu personalidad (eneatipo).</li>
-    <li>Un compuesto floral completo, respetando las flores que nunca deben combinarse con cada personalidad.</li>
-  </ul>
-  <a class="btn" href="{{ url_for('test') }}">Hacer test de personalidad</a>
 </section>
+
+<form id="form-principal" class="quiz-form" method="POST" action="{{ url_for('resultado') }}">
+
+  <section class="card">
+    <h2>1. Tu signo zodiacal</h2>
+    <div class="toggle-group">
+      <label><input type="radio" name="zodiac_mode" value="select" checked onclick="toggleZodiac()"> Ya sé mi signo</label>
+      <label><input type="radio" name="zodiac_mode" value="fecha" onclick="toggleZodiac()"> No lo sé, calculalo con mi fecha de nacimiento</label>
+    </div>
+
+    <div id="zodiac-select-block" class="toggle-block">
+      <select name="zodiac_signo">
+        {% for key, info in zodiac.items() %}
+        <option value="{{ key }}">{{ info.nombre }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div id="zodiac-fecha-block" class="toggle-block hidden">
+      <input type="date" name="fecha_nacimiento">
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. Tu eneatipo (personalidad)</h2>
+    <div class="toggle-group">
+      <label><input type="radio" name="ego_mode" value="directo" checked onclick="toggleEgo()"> Ya conozco mi eneatipo</label>
+      <label><input type="radio" name="ego_mode" value="test" onclick="toggleEgo()"> No lo sé, quiero hacer el test</label>
+    </div>
+
+    <div id="ego-directo-block" class="toggle-block">
+      <select name="ego_directo">
+        {% for num, info in enneagram.items() %}
+        <option value="{{ num }}">{{ info.titulo }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div id="ego-test-block" class="toggle-block hidden">
+      <p class="hint">Vas a responder un test breve para descubrir tu eneatipo.</p>
+      <button type="button" class="btn" onclick="irAlTest()">Hacer test de personalidad</button>
+    </div>
+  </section>
+
+  <button id="submit-btn" class="btn" type="submit">Ver mi fórmula floral</button>
+</form>
+
+<script>
+function toggleZodiac() {
+  const fecha = document.querySelector('input[name="zodiac_mode"][value="fecha"]').checked;
+  document.getElementById('zodiac-fecha-block').classList.toggle('hidden', !fecha);
+  document.getElementById('zodiac-select-block').classList.toggle('hidden', fecha);
+}
+function toggleEgo() {
+  const esTest = document.querySelector('input[name="ego_mode"][value="test"]').checked;
+  document.getElementById('ego-directo-block').classList.toggle('hidden', esTest);
+  document.getElementById('ego-test-block').classList.toggle('hidden', !esTest);
+  document.getElementById('submit-btn').classList.toggle('hidden', esTest);
+}
+function irAlTest() {
+  const form = document.getElementById('form-principal');
+  const params = new URLSearchParams();
+  params.set('zodiac_mode', form.zodiac_mode.value);
+  if (form.zodiac_mode.value === 'fecha') {
+    params.set('fecha_nacimiento', form.fecha_nacimiento.value);
+  } else {
+    params.set('zodiac_signo', form.zodiac_signo.value);
+  }
+  window.location.href = "{{ url_for('test') }}?" + params.toString();
+}
+</script>
 {% endblock %}

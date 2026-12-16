@@ -93,16 +93,23 @@ def build_formula(zodiac_key: str, ego_key: str):
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    return render_template("index.html", zodiac=ZODIAC, enneagram=ENNEAGRAM)
 
 
 @app.route("/test", methods=["GET"])
 def test():
+    zodiac_mode = request.args.get("zodiac_mode", "select")
+    zodiac_signo = request.args.get("zodiac_signo", "aries")
+    zodiac_signo = zodiac_signo if zodiac_signo in ZODIAC else "aries"
+    fecha_nacimiento = request.args.get("fecha_nacimiento", "")
     return render_template(
         "test.html",
         zodiac=ZODIAC,
         quiz=QUIZ,
         enneagram=ENNEAGRAM,
+        zodiac_mode=zodiac_mode,
+        zodiac_signo=zodiac_signo,
+        fecha_nacimiento=fecha_nacimiento,
     )
 
 

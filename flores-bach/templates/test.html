@@ -1,76 +1,36 @@
 {% extends "base.html" %}
-{% block title %}Test - Flores de Bach{% endblock %}
+{% block title %}Test de personalidad - Flores de Bach{% endblock %}
 {% block content %}
 <form class="quiz-form" method="POST" action="{{ url_for('resultado') }}">
 
-  <section class="card">
-    <h2>1. Tu signo zodiacal</h2>
-    <div class="toggle-group">
-      <label><input type="radio" name="zodiac_mode" value="select" checked onclick="toggleZodiac()"> Ya sé mi signo</label>
-      <label><input type="radio" name="zodiac_mode" value="fecha" onclick="toggleZodiac()"> No lo sé, calculalo con mi fecha de nacimiento</label>
-    </div>
-
-    <div id="zodiac-select-block" class="toggle-block">
-      <select name="zodiac_signo">
-        {% for key, info in zodiac.items() %}
-        <option value="{{ key }}">{{ info.nombre }}</option>
-        {% endfor %}
-      </select>
-    </div>
-
-    <div id="zodiac-fecha-block" class="toggle-block hidden">
-      <input type="date" name="fecha_nacimiento">
-    </div>
-  </section>
+  <input type="hidden" name="zodiac_mode" value="{{ zodiac_mode }}">
+  {% if zodiac_mode == 'fecha' %}
+  <input type="hidden" name="fecha_nacimiento" value="{{ fecha_nacimiento }}">
+  {% else %}
+  <input type="hidden" name="zodiac_signo" value="{{ zodiac_signo }}">
+  {% endif %}
+  <input type="hidden" name="ego_mode" value="test">
 
   <section class="card">
-    <h2>2. Tu eneatipo (personalidad)</h2>
-    <div class="toggle-group">
-      <label><input type="radio" name="ego_mode" value="test" checked onclick="toggleEgo()"> No lo sé, quiero hacer el test</label>
-      <label><input type="radio" name="ego_mode" value="directo" onclick="toggleEgo()"> Ya conozco mi eneatipo</label>
-    </div>
-
-    <div id="ego-directo-block" class="toggle-block hidden">
-      <select name="ego_directo">
-        {% for num, info in enneagram.items() %}
-        <option value="{{ num }}">{{ info.titulo }}</option>
+    <h2>Test de personalidad (eneatipo)</h2>
+    <p class="hint">Marcá todas las frases con las que te identifiques. Al final se cuenta cuál grupo sumó más marcas.</p>
+    {% for num, items in quiz.items() %}
+    <details class="quiz-block" {% if num == "1" %}open{% endif %}>
+      <summary>Bloque {{ num }}</summary>
+      <ul class="quiz-list">
+        {% for item in items %}
+        <li>
+          <label>
+            <input type="checkbox" name="q{{ num }}_{{ loop.index0 }}">
+            {{ item }}
+          </label>
+        </li>
         {% endfor %}
-      </select>
-    </div>
-
-    <div id="ego-test-block" class="toggle-block">
-      <p class="hint">Marcá todas las frases con las que te identifiques. Al final se cuenta cuál grupo sumó más marcas.</p>
-      {% for num, items in quiz.items() %}
-      <details class="quiz-block" {% if num == "1" %}open{% endif %}>
-        <summary>Bloque {{ num }}</summary>
-        <ul class="quiz-list">
-          {% for item in items %}
-          <li>
-            <label>
-              <input type="checkbox" name="q{{ num }}_{{ loop.index0 }}">
-              {{ item }}
-            </label>
-          </li>
-          {% endfor %}
-        </ul>
-      </details>
-      {% endfor %}
-    </div>
+      </ul>
+    </details>
+    {% endfor %}
   </section>
 
   <button class="btn" type="submit">Ver mi fórmula floral</button>
 </form>
-
-<script>
-function toggleZodiac() {
-  const fecha = document.querySelector('input[name="zodiac_mode"][value="fecha"]').checked;
-  document.getElementById('zodiac-fecha-block').classList.toggle('hidden', !fecha);
-  document.getElementById('zodiac-select-block').classList.toggle('hidden', fecha);
-}
-function toggleEgo() {
-  const directo = document.querySelector('input[name="ego_mode"][value="directo"]').checked;
-  document.getElementById('ego-directo-block').classList.toggle('hidden', !directo);
-  document.getElementById('ego-test-block').classList.toggle('hidden', directo);
-}
-</script>
 {% endblock %}
