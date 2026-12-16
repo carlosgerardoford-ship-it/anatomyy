@@ -43,12 +43,22 @@ def resultado():
             nombre=nombre,
         )
 
-    ranking = sorted(puntajes.items(), key=lambda kv: kv[1], reverse=True)
+    principal_tipo = max(range(1, 10), key=lambda t: puntajes[t])
+
+    def vecinos(tipo):
+        izquierda = 9 if tipo == 1 else tipo - 1
+        derecha = 1 if tipo == 9 else tipo + 1
+        return izquierda, derecha
+
+    izquierda, derecha = vecinos(principal_tipo)
+    ala_tipo = izquierda if puntajes[izquierda] >= puntajes[derecha] else derecha
+
     resultados = []
-    for tipo, puntos in ranking:
+    for tipo in range(1, 10):
         nombre_tipo, descripcion = TYPE_INFO[tipo]
+        puntos = puntajes[tipo]
         max_tipo = TYPE_COUNTS[tipo] * 3
-        pct = round(puntos / max_tipo * 100, 1) if max_tipo else 0
+        pct = puntos / max_tipo * 100 if max_tipo else 0
         resultados.append(
             {
                 "tipo": tipo,
@@ -57,11 +67,13 @@ def resultado():
                 "puntos": puntos,
                 "max": max_tipo,
                 "pct": pct,
+                "es_principal": tipo == principal_tipo,
+                "es_ala": tipo == ala_tipo,
             }
         )
 
-    principal = resultados[0]
-    secundario = resultados[1]
+    principal = resultados[principal_tipo - 1]
+    secundario = resultados[ala_tipo - 1]
 
     return render_template(
         "resultado.html",

@@ -150,7 +150,33 @@ header p {
 .fila-etiqueta {
   font-weight: 600;
   margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
+
+.fila-resultado {
+  padding: 8px;
+  border-radius: 8px;
+}
+
+.fila-principal, .fila-ala {
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+
+.fila-principal .fila-etiqueta { color: var(--accent); }
+
+.etiqueta-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: #fff;
+}
+
+.tag-principal { background: var(--accent); }
+.tag-ala { background: #9b7dff; }
 
 .fila-barra-wrap {
   background: #e9e6e0;

@@ -14,12 +14,16 @@
 
   <div class="resultados">
     {% for r in resultados %}
-    <div class="fila-resultado">
-      <div class="fila-etiqueta">Eneatipo {{ r.tipo }} - {{ r.nombre_tipo }}</div>
+    <div class="fila-resultado {% if r.es_principal %}fila-principal{% elif r.es_ala %}fila-ala{% endif %}">
+      <div class="fila-etiqueta">
+        Eneatipo {{ r.tipo }} - {{ r.nombre_tipo }}
+        {% if r.es_principal %}<span class="etiqueta-tag tag-principal">Principal</span>{% endif %}
+        {% if r.es_ala %}<span class="etiqueta-tag tag-ala">Ala</span>{% endif %}
+      </div>
       <div class="fila-barra-wrap">
         <div class="fila-barra" style="width: {{ r.pct }}%"></div>
       </div>
-      <div class="fila-valor">{{ r.puntos }}/{{ r.max }} ({{ r.pct }}%)</div>
+      <div class="fila-valor">{{ r.puntos }}/{{ r.max }} puntos</div>
     </div>
     {% endfor %}
   </div>
