@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test de Eneagrama</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Test de Eneagrama</h1>
+    <p>Este test consta de {{ total }} afirmaciones. Para cada una indicá si te identificás
+      <strong class="mucho">MUCHO</strong>, <strong class="poco">POCO</strong> o
+      <strong class="nada">NADA</strong>. Elegí <strong class="poco">POCO</strong> sólo para las
+      afirmaciones donde de verdad te cueste decidir.</p>
+  </header>
+
+  {% if error %}
+    <div class="error">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('resultado') }}" id="test-form">
+    <div class="campo-nombre">
+      <label for="nombre">Tu nombre (opcional)</label>
+      <input type="text" id="nombre" name="nombre" value="{{ nombre or '' }}" placeholder="Anónimo">
+    </div>
+
+    <div class="progreso">
+      <span id="contador">0</span> / {{ total }} respondidas
+    </div>
+
+    {% for num, texto, tipo in preguntas %}
+    <div class="pregunta" id="preg{{ num }}">
+      <p class="texto-pregunta"><span class="num">{{ loop.index }}.</span> {{ texto }}</p>
+      <div class="opciones">
+        <label class="opcion opcion-nada">
+          <input type="radio" name="q{{ num }}" value="0" required>
+          <span>Nada</span>
+        </label>
+        <label class="opcion opcion-poco">
+          <input type="radio" name="q{{ num }}" value="1">
+          <span>Poco</span>
+        </label>
+        <label class="opcion opcion-mucho">
+          <input type="radio" name="q{{ num }}" value="3">
+          <span>Mucho</span>
+        </label>
+      </div>
+    </div>
+    {% endfor %}
+
+    <button type="submit" class="btn-enviar">Ver mi resultado</button>
+  </form>
+</div>
+
+<script>
+  const form = document.getElementById('test-form');
+  const contador = document.getElementById('contador');
+  const total = {{ total }};
+  function actualizarContador() {
+    const respondidas = new Set();
+    form.querySelectorAll('input[type=radio]:checked').forEach(el => respondidas.add(el.name));
+    contador.textContent = respondidas.size;
+  }
+  form.addEventListener('change', actualizarContador);
+  actualizarContador();
+</script>
+</body>
+</html>

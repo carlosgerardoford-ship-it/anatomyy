@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resultado del Test de Eneagrama</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Resultados de {{ nombre }}</h1>
+  </header>
+
+  <div class="resultados">
+    {% for r in resultados %}
+    <div class="fila-resultado">
+      <div class="fila-etiqueta">Eneatipo {{ r.tipo }} - {{ r.nombre_tipo }}</div>
+      <div class="fila-barra-wrap">
+        <div class="fila-barra" style="width: {{ r.pct }}%"></div>
+      </div>
+      <div class="fila-valor">{{ r.puntos }}/{{ r.max }} ({{ r.pct }}%)</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="conclusion">
+    <h2>Tu eneatipo principal es el {{ principal.tipo }} ({{ principal.nombre_tipo }})</h2>
+    <p>{{ principal.descripcion }}</p>
+
+    <h3>Tu eneatipo secundario (ala / apoyo): {{ secundario.tipo }} ({{ secundario.nombre_tipo }})</h3>
+    <p>{{ secundario.descripcion }}</p>
+  </div>
+
+  <a class="btn-enviar btn-reintentar" href="{{ url_for('index') }}">Hacer el test de nuevo</a>
+</div>
+</body>
+</html>
