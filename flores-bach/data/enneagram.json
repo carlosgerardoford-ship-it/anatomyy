@@ -1,11 +1,11 @@
 {
-  "1": {"titulo": "Ego 1 – Hostil (Perfeccionista)", "principal": "Vervain", "apoyo": ["Walnut", "Crab Apple", "Holly", "Impatiens"], "trampa": "Willow", "trampa_ego": 4, "salida": "Heather", "salida_ego": 7},
-  "2": {"titulo": "Ego 2 – Orgullo (Ayudador)", "principal": "Chicory", "apoyo": ["Centaury", "Larch", "Clematis", "Crab Apple"], "trampa": "Vine", "trampa_ego": 8, "salida": "Willow", "salida_ego": 4},
-  "3": {"titulo": "Ego 3 – Falsedad (Triunfador)", "principal": "Oak", "apoyo": ["Agrimony", "Centaury", "Gentian", "Water Violet"], "trampa": "Wild Rose", "trampa_ego": 9, "salida": "Rock Water", "salida_ego": 6},
-  "4": {"titulo": "Ego 4 – Melancolía (Individualista)", "principal": "Willow", "apoyo": ["Clematis", "Holly", "Water Violet", "Honeysuckle"], "trampa": "Chicory", "trampa_ego": 2, "salida": "Vervain", "salida_ego": 1},
-  "5": {"titulo": "Ego 5 – Egoísta (Observador)", "principal": "Water Violet", "apoyo": ["Beech", "Cerato", "Clematis", "Honeysuckle"], "trampa": "Heather", "trampa_ego": 7, "salida": "Vine", "salida_ego": 8},
-  "6": {"titulo": "Ego 6 – Cobarde (Leal)", "principal": "Rock Water", "apoyo": ["Scleranthus", "Chestnut Bud", "Aspen", "Impatiens"], "trampa": "Oak", "trampa_ego": 3, "salida": "Wild Rose", "salida_ego": 9},
-  "7": {"titulo": "Ego 7 – Planeador (Entusiasta)", "principal": "Heather", "apoyo": ["Honeysuckle", "Clematis", "Cerato", "Agrimony"], "trampa": "Vervain", "trampa_ego": 1, "salida": "Water Violet", "salida_ego": 5},
-  "8": {"titulo": "Ego 8 – Venganza (Desafiador)", "principal": "Vine", "apoyo": ["Beech", "Impatiens", "Vervain", "Star of Bethlehem"], "trampa": "Water Violet", "trampa_ego": 5, "salida": "Chicory", "salida_ego": 2},
-  "9": {"titulo": "Ego 9 – Conflicto (Pacificador)", "principal": "Wild Rose", "apoyo": ["Crab Apple", "Aspen", "Centaury", "Honeysuckle"], "trampa": "Rock Water", "trampa_ego": 6, "salida": "Oak", "salida_ego": 3}
+  "1": {"titulo": "Perfeccionista", "principal": "Vervain", "apoyo": ["Walnut", "Crab Apple", "Holly", "Impatiens"], "trampa": "Willow", "trampa_ego": 4, "salida": "Heather", "salida_ego": 7},
+  "2": {"titulo": "Ayudador", "principal": "Chicory", "apoyo": ["Centaury", "Larch", "Clematis", "Crab Apple"], "trampa": "Vine", "trampa_ego": 8, "salida": "Willow", "salida_ego": 4},
+  "3": {"titulo": "Triunfador", "principal": "Oak", "apoyo": ["Agrimony", "Centaury", "Gentian", "Water Violet"], "trampa": "Wild Rose", "trampa_ego": 9, "salida": "Rock Water", "salida_ego": 6},
+  "4": {"titulo": "Individualista", "principal": "Willow", "apoyo": ["Clematis", "Holly", "Water Violet", "Honeysuckle"], "trampa": "Chicory", "trampa_ego": 2, "salida": "Vervain", "salida_ego": 1},
+  "5": {"titulo": "Observador", "principal": "Water Violet", "apoyo": ["Beech", "Cerato", "Clematis", "Honeysuckle"], "trampa": "Heather", "trampa_ego": 7, "salida": "Vine", "salida_ego": 8},
+  "6": {"titulo": "Leal", "principal": "Rock Water", "apoyo": ["Scleranthus", "Chestnut Bud", "Aspen", "Impatiens"], "trampa": "Oak", "trampa_ego": 3, "salida": "Wild Rose", "salida_ego": 9},
+  "7": {"titulo": "Entusiasta", "principal": "Heather", "apoyo": ["Honeysuckle", "Clematis", "Cerato", "Agrimony"], "trampa": "Vervain", "trampa_ego": 1, "salida": "Water Violet", "salida_ego": 5},
+  "8": {"titulo": "Desafiador", "principal": "Vine", "apoyo": ["Beech", "Impatiens", "Vervain", "Star of Bethlehem"], "trampa": "Water Violet", "trampa_ego": 5, "salida": "Chicory", "salida_ego": 2},
+  "9": {"titulo": "Pacificador", "principal": "Wild Rose", "apoyo": ["Crab Apple", "Aspen", "Centaury", "Honeysuckle"], "trampa": "Rock Water", "trampa_ego": 6, "salida": "Oak", "salida_ego": 3}
 }
